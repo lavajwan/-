@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل المهن العراقية</title>
+    <style>
+        :root {
+            --primary-color: #008000; /* Green */
+            --secondary-color: #ffffff; /* White */
+            --tertiary-color: #c90a0a; /* Red */
+            --dark-color: #000000; /* Black */
+            --background-light: #f4f4f4;
+            --button-hover: #005f00;
+            --button-add: #28a745;
+            --button-edit: #ffc107;
+            --button-save: #007bff;
+            --button-delete: #dc3545;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-light);
+            color: var(--dark-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background-color: var(--secondary-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            transition: all 0.5s ease-in-out;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .start-page img {
+            max-width: 80%;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 5px solid var(--primary-color);
+        }
+        
+        .start-page button {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .start-page button:hover {
+            background-color: var(--button-hover);
+        }
+
+        .button-grid {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            margin-top: 20px;
+        }
+
+        .main-button {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        
+        .main-button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-3px);
+        }
+        
+        .back-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: var(--tertiary-color);
+            color: var(--secondary-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .back-button:hover {
+            background-color: #a70808;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        
+        .add-button {
+            background-color: var(--button-add);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .add-button:hover {
+            background-color: #218838;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--background-light);
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .item-name {
+            font-size: 1.1rem;
+            flex-grow: 1;
+            text-align: right;
+            cursor: pointer;
+        }
+        
+        .item-actions button {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 5px;
+        }
+        
+        .item-actions .edit-button {
+            background-color: var(--button-edit);
+            color: var(--dark-color);
+        }
+        
+        .item-actions .delete-button {
+            background-color: var(--button-delete);
+            color: var(--secondary-color);
+        }
+        
+        .item-actions .edit-button:hover { filter: brightness(90%); }
+        .item-actions .delete-button:hover { filter: brightness(90%); }
+        
+        .details-form input,
+        .details-form label,
+        .details-form img {
+            width: calc(100% - 20px);
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        
+        .details-form img {
+            max-width: 250px;
+            max-height: 250px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .details-form input[type="file"] {
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .details-form input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .details-form button {
+            background-color: var(--button-save);
+            color: var(--secondary-color);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .details-form button:hover {
+            background-color: #0056b3;
+        }
+
+        .message {
+            margin-top: 20px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="startPage" class="page active">
+        <h1>دليل المهن العراقية</h1>
+        <div class="start-page">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e0/Iraq_map.svg" alt="خارطة العراق">
+            <button onclick="showPage('governoratesPage')">دخول</button>
+        </div>
+    </div>
+
+    <div id="governoratesPage" class="page">
+        <button class="back-button" onclick="showPage('startPage')">رجوع</button>
+        <h1>المحافظات</h1>
+        <div id="governoratesGrid" class="button-grid"></div>
+    </div>
+
+    <div id="professionsPage" class="page">
+        <button class="back-button" onclick="showPage('governoratesPage')">رجوع</button>
+        <h1 id="professionsTitle"></h1>
+        <div class="controls">
+            <button class="add-button" onclick="addItem('profession')">إضافة مهنة جديدة</button>
+        </div>
+        <div id="professionsList"></div>
+    </div>
+
+    <div id="branchesPage" class="page">
+        <button class="back-button" onclick="showPage('professionsPage')">رجوع</button>
+        <h1 id="branchesTitle"></h1>
+        <div class="controls">
+            <button class="add-button" onclick="addItem('branch')">إضافة فرع جديد</button>
+        </div>
+        <div id="branchesList"></div>
+    </div>
+
+    <div id="detailsPage" class="page">
+        <button class="back-button" onclick="showPage('branchesPage')">رجوع</button>
+        <h1 id="detailsTitle"></h1>
+        <div class="details-form">
+            <label for="imageUpload">رفع صورة:</label>
+            <input type="file" id="imageUpload" accept="image/*" onchange="previewImage(event)">
+            <img id="imagePreview" src="#" alt="معاينة الصورة" style="display: none;">
+            
+            <label for="link1">رابط فيسبوك:</label>
+            <input type="text" id="link1" placeholder="رابط الفيسبوك">
+            
+            <label for="link2">رابط انستغرام:</label>
+            <input type="text" id="link2" placeholder="رابط الإنستغرام">
+            
+            <label for="link3">رابط واتساب:</label>
+            <input type="text" id="link3" placeholder="رابط الواتساب">
+
+            <label for="link4">رابط آخر:</label>
+            <input type="text" id="link4" placeholder="رابط موقع آخر">
+            
+            <button onclick="saveDetails()">حفظ</button>
+            <p id="saveMessage" class="message"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pages = {
+        startPage: document.getElementById('startPage'),
+        governoratesPage: document.getElementById('governoratesPage'),
+        professionsPage: document.getElementById('professionsPage'),
+        branchesPage: document.getElementById('branchesPage'),
+        detailsPage: document.getElementById('detailsPage')
+    };
+
+    let data = {};
+    let currentGovernorate = '';
+    let currentProfession = '';
+    let currentBranch = '';
+
+    const governorates = [
+        "بغداد", "البصرة", "نينوى", "أربيل", "بابل", "الأنبار", "ذي قار",
+        "صلاح الدين", "الديوانية", "دهوك", "السليمانية", "كربلاء", "كركوك",
+        "المثنى", "ميسان", "النجف", "واسط", "ديالى"
+    ];
+
+    function loadData() {
+        const storedData = localStorage.getItem('iraqProfessionsData');
+        if (storedData) {
+            data = JSON.parse(storedData);
+        } else {
+            data = {};
+            governorates.forEach(gov => {
+                data[gov] = {};
+            });
+            saveData();
+        }
+        renderGovernorates();
+        toggleEditMode(); // تشغيل وظيفة وضع القراءة فقط
+    }
+
+    function saveData() {
+        localStorage.setItem('iraqProfessionsData', JSON.stringify(data));
+    }
+
+    function showPage(pageId) {
+        for (const id in pages) {
+            pages[id].classList.remove('active');
+        }
+        pages[pageId].classList.add('active');
+    }
+
+    function renderGovernorates() {
+        const container = document.getElementById('governoratesGrid');
+        container.innerHTML = '';
+        governorates.forEach(gov => {
+            const button = document.createElement('button');
+            button.className = 'main-button';
+            button.textContent = gov;
+            button.onclick = () => renderProfessions(gov);
+            container.appendChild(button);
+        });
+    }
+
+    function renderProfessions(govName) {
+        currentGovernorate = govName;
+        document.getElementById('professionsTitle').textContent = `مهن محافظة ${govName}`;
+        const container = document.getElementById('professionsList');
+        container.innerHTML = '';
+        
+        const professions = Object.keys(data[govName] || {});
+        professions.forEach(prof => {
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <span class="item-name" onclick="renderBranches('${prof}')">${prof}</span>
+                <div class="item-actions">
+                    <button class="edit-button" onclick="editItem(this, 'profession', '${prof}')">تعديل</button>
+                    <button class="delete-button" onclick="deleteItem('${prof}', 'profession')">حذف</button>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+
+        toggleEditMode();
+        showPage('professionsPage');
+    }
+
+    function renderBranches(profName) {
+        currentProfession = profName;
+        document.getElementById('branchesTitle').textContent = `فروع مهنة ${profName}`;
+        const container = document.getElementById('branchesList');
+        container.innerHTML = '';
+
+        const branches = data[currentGovernorate][profName] || [];
+        branches.forEach(branch => {
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <span class="item-name" onclick="renderDetails('${branch.name}')">${branch.name}</span>
+                <div class="item-actions">
+                    <button class="edit-button" onclick="editItem(this, 'branch', '${branch.name}')">تعديل</button>
+                    <button class="delete-button" onclick="deleteItem('${branch.name}', 'branch')">حذف</button>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+
+        toggleEditMode();
+        showPage('branchesPage');
+    }
+
+    function renderDetails(branchName) {
+        currentBranch = branchName;
+        document.getElementById('detailsTitle').textContent = `تفاصيل فرع ${branchName}`;
+
+        const branchData = data[currentGovernorate][currentProfession].find(b => b.name === branchName);
+        if (branchData) {
+            document.getElementById('imageUpload').value = ''; // Reset input
+            const imgPreview = document.getElementById('imagePreview');
+            if (branchData.image) {
+                imgPreview.src = branchData.image;
+                imgPreview.style.display = 'block';
+            } else {
+                imgPreview.src = '#';
+                imgPreview.style.display = 'none';
+            }
+            
+            document.getElementById('link1').value = branchData.socialLinks[0] || '';
+            document.getElementById('link2').value = branchData.socialLinks[1] || '';
+            document.getElementById('link3').value = branchData.socialLinks[2] || '';
+            document.getElementById('link4').value = branchData.socialLinks[3] || '';
+        } else {
+            // For new branches
+            document.getElementById('imageUpload').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('link1').value = '';
+            document.getElementById('link2').value = '';
+            document.getElementById('link3').value = '';
+            document.getElementById('link4').value = '';
+        }
+        
+        // Disable inputs when in view-only mode
+        const isOnline = window.location.protocol.startsWith('http');
+        if (isOnline) {
+            document.getElementById('imageUpload').disabled = true;
+            document.getElementById('link1').disabled = true;
+            document.getElementById('link2').disabled = true;
+            document.getElementById('link3').disabled = true;
+            document.getElementById('link4').disabled = true;
+        } else {
+            document.getElementById('imageUpload').disabled = false;
+            document.getElementById('link1').disabled = false;
+            document.getElementById('link2').disabled = false;
+            document.getElementById('link3').disabled = false;
+            document.getElementById('link4').disabled = false;
+        }
+
+        document.getElementById('saveMessage').textContent = '';
+        showPage('detailsPage');
+    }
+
+    function addItem(type) {
+        const name = prompt(`أدخل اسم ال${type === 'profession' ? 'مهنة' : 'فرع'}:`);
+        if (name) {
+            if (type === 'profession') {
+                if (!data[currentGovernorate][name]) {
+                    data[currentGovernorate][name] = [];
+                    saveData();
+                    renderProfessions(currentGovernorate);
+                } else {
+                    alert('هذه المهنة موجودة بالفعل!');
+                }
+            } else { // branch
+                if (!data[currentGovernorate][currentProfession].some(b => b.name === name)) {
+                    data[currentGovernorate][currentProfession].push({ name: name, image: '', socialLinks: ['', '', '', ''] });
+                    saveData();
+                    renderBranches(currentProfession);
+                } else {
+                    alert('هذا الفرع موجود بالفعل!');
+                }
+            }
+        }
+    }
+
+    function editItem(button, type, oldName) {
+        const newName = prompt(`تعديل اسم ال${type === 'profession' ? 'مهنة' : 'فرع'}:`, oldName);
+        if (newName && newName !== oldName) {
+            if (type === 'profession') {
+                const oldData = data[currentGovernorate][oldName];
+                delete data[currentGovernorate][oldName];
+                data[currentGovernorate][newName] = oldData;
+                saveData();
+                renderProfessions(currentGovernorate);
+            } else { // branch
+                const branches = data[currentGovernorate][currentProfession];
+                const branchIndex = branches.findIndex(b => b.name === oldName);
+                if (branchIndex !== -1) {
+                    branches[branchIndex].name = newName;
+                    saveData();
+                    renderBranches(currentProfession);
+                }
+            }
+        }
+    }
+
+    function deleteItem(name, type) {
+        if (confirm(`هل أنت متأكد من حذف ال${type === 'profession' ? 'مهنة' : 'فرع'} "${name}"؟`)) {
+            if (type === 'profession') {
+                delete data[currentGovernorate][name];
+                saveData();
+                renderProfessions(currentGovernorate);
+            } else { // branch
+                const branches = data[currentGovernorate][currentProfession];
+                data[currentGovernorate][currentProfession] = branches.filter(b => b.name !== name);
+                saveData();
+                renderBranches(currentProfession);
+            }
+        }
+    }
+
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function(){
+            const output = document.getElementById('imagePreview');
+            output.src = reader.result;
+            output.style.display = 'block';
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function saveDetails() {
+        const branchData = data[currentGovernorate][currentProfession].find(b => b.name === currentBranch);
+        if (branchData) {
+            branchData.socialLinks = [
+                document.getElementById('link1').value,
+                document.getElementById('link2').value,
+                document.getElementById('link3').value,
+                document.getElementById('link4').value
+            ];
+            
+            const imageFile = document.getElementById('imageUpload').files[0];
+            if (imageFile) {
+                const reader = new FileReader();
+                reader.onload = function() {
+                    branchData.image = reader.result;
+                    saveData();
+                    document.getElementById('saveMessage').textContent = 'تم الحفظ بنجاح!';
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                saveData();
+                document.getElementById('saveMessage').textContent = 'تم الحفظ بنجاح!';
+            }
+        }
+    }
+    
+    function toggleEditMode() {
+        // التحقق من بروتوكول الصفحة
+        const isOnline = window.location.protocol.startsWith('http');
+        
+        if (isOnline) {
+            // إخفاء الأزرار عند العرض على الويب
+            const addButtons = document.querySelectorAll('.add-button');
+            const editButtons = document.querySelectorAll('.edit-button');
+            const deleteButtons = document.querySelectorAll('.delete-button');
+            const saveButton = document.querySelector('.details-form button');
+            const fileInput = document.getElementById('imageUpload');
+            const linkInputs = document.querySelectorAll('.details-form input[type="text"]');
+            
+            addButtons.forEach(btn => btn.style.display = 'none');
+            editButtons.forEach(btn => btn.style.display = 'none');
+            deleteButtons.forEach(btn => btn.style.display = 'none');
+            if(saveButton) saveButton.style.display = 'none';
+            if(fileInput) fileInput.style.display = 'none';
+            linkInputs.forEach(input => input.disabled = true);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadData);
+</script>
+
+</body>
+</html>
